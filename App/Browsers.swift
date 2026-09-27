@@ -10,8 +10,10 @@ struct Choice {
 
 enum Browsers {
     static let ownBundleID = "com.anthony.link-router"
-    // Link handlers that are not real browsers.
-    static let skip: Set<String> = [ownBundleID, "com.sindresorhus.velja"]
+    // Link handlers left out of the picker: not real browsers, or hidden at Anthony's request.
+    static let skip: Set<String> = [ownBundleID, "com.sindresorhus.velja",
+                                    "com.openai.codex",                // ChatGPT
+                                    "com.google.chrome.for.testing"]   // test browser used by automation tools
 
     static func appURL(_ bundleID: String) -> URL? {
         NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID)
