@@ -30,18 +30,28 @@ final class LinkRouter: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.delegate = self
         statusItem.menu = menu
         NSLog("LinkRouter: started, %d Chrome profiles found", ChromeProfiles.all().count)
+        // Watch Option/Fn a few times a second, so a click still counts as "hold to choose"
+        // if the key was let go just before the link reached us.
+        Timer.scheduledTimer(withTimeInterval: 0.05, repeats: true) { [weak self] _ in
+            let keys = NSEvent.modifierFlags
+            if keys.contains(.option) || keys.contains(.function) { self?.chooserKeyAt = Date() }
+        }
     }
+
+    var chooserKeyAt = Date.distantPast
 
     // MARK: Incoming links
 
     @objc func handleURL(_ event: NSAppleEventDescriptor, reply: NSAppleEventDescriptor) {
         guard let text = event.paramDescriptor(forKeyword: keyDirectObject)?.stringValue,
               var url = URL(string: text) else { return }
-        // Read the keys now, while they are still held from the click.
         let keys = NSEvent.modifierFlags
+        let choose = keys.contains(.option) || keys.contains(.function) || Date().timeIntervalSince(chooserKeyAt) < 1.5
+        NSLog("LinkRouter: link %@ (%@)", url.host ?? "?", choose ? "show picker" : "open default")
         config = ConfigStore.load()
         if config.removeTrackingParameters { url = Router.clean(url) }
-        if keys.contains(.option) || keys.contains(.function) {
+        if choose {
+            chooserKeyAt = .distantPast
             DispatchQueue.main.async { self.showPicker(for: url) }
         } else {
             Browsers.open(url, with: Router.target(for: url, config: config))
@@ -50,26 +60,21 @@ final class LinkRouter: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     // MARK: Picker
 
-    var pickerURL: URL?
-
     func showPicker(for url: URL) {
-        pickerURL = url
-        let menu = NSMenu()
-        menu.autoenablesItems = false
-        menu.addItem(NSMenuItem.sectionHeader(title: "Open \(url.host ?? url.absoluteString) in"))
-        for (i, choice) in Browsers.choices(config: config).enumerated() {
-            let item = choiceItem(choice, action: #selector(pickerChose(_:)))
-            if i < 9 { item.keyEquivalent = "\(i + 1)"; item.keyEquivalentModifierMask = [] }
-            if choice.target == Router.target(for: url, config: config) { item.state = .on }
-            menu.addItem(item)
+        let choices = Browsers.choices(config: config)
+        let current = Router.target(for: url, config: config)
+        var rows: [(NSImage?, String, String?, Bool)] = choices.map { ($0.icon, $0.title, $0.detail, $0.target == current) }
+        rows.append((NSImage(systemSymbolName: "doc.on.doc", accessibilityDescription: nil), "Copy Link", nil, false))
+        PickerPanel.show(header: "Open \(url.host ?? url.absoluteString) in", rows: rows) { index in
+            NSLog("LinkRouter: picker %@", index < 0 ? "dismissed" : "chose \(index)")
+            if index < 0 { return }
+            if index < choices.count {
+                Browsers.open(url, with: choices[index].target)
+            } else {
+                NSPasteboard.general.clearContents()
+                NSPasteboard.general.setString(url.absoluteString, forType: .string)
+            }
         }
-        menu.addItem(.separator())
-        let copy = NSMenuItem(title: "Copy Link", action: #selector(copyLink), keyEquivalent: "c")
-        copy.keyEquivalentModifierMask = []
-        copy.target = self
-        menu.addItem(copy)
-        NSApp.activate(ignoringOtherApps: true)
-        menu.popUp(positioning: menu.items[1], at: NSEvent.mouseLocation, in: nil)
     }
 
     func choiceItem(_ choice: Choice, action: Selector) -> NSMenuItem {
@@ -91,17 +96,6 @@ final class LinkRouter: NSObject, NSApplicationDelegate, NSMenuDelegate {
         guard let raw = item.representedObject as? String else { return nil }
         let parts = raw.split(separator: "|", maxSplits: 1, omittingEmptySubsequences: false).map(String.init)
         return Target(bundleID: parts[0], profile: parts.count > 1 && !parts[1].isEmpty ? parts[1] : nil)
-    }
-
-    @objc func pickerChose(_ sender: NSMenuItem) {
-        guard let url = pickerURL, let target = target(from: sender) else { return }
-        Browsers.open(url, with: target)
-    }
-
-    @objc func copyLink() {
-        guard let url = pickerURL else { return }
-        NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString(url.absoluteString, forType: .string)
     }
 
     // MARK: Menu bar menu
