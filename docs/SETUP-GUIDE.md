@@ -1,26 +1,27 @@
 # LinkRouter Setup Guide
 
-## Building and Running LinkRouter
+## Building and installing LinkRouter
 
-1. **System Requirements:**
-   - macOS 13.0 or later
-   - Xcode / Swift Command Line Tools (Swift 5.9+)
+1. **System requirements:**
+   - macOS 14 or later
+   - Xcode or the Swift command line tools
+   - The "Apple Development" signing certificate in your keychain (keeps macOS permissions across rebuilds)
 
-2. **Compilation:**
-   Open Terminal and execute:
+2. **Build, install and start at login:**
    ```bash
-   cd ~/Projects/link-router
-   swift build
+   /Users/anthony/Projects/link-router/scripts/install.sh
+   ```
+   This builds `App/`, installs `/Applications/LinkRouter.app`, and starts it with `~/Library/LaunchAgents/com.anthony.link-router.plist`.
+
+3. **Refresh the Chrome profile list** (after adding or renaming a Chrome profile):
+   ```bash
+   /Users/anthony/Projects/link-router/scripts/refresh-profiles.sh
    ```
 
-3. **Running the App:**
-   ```bash
-   swift run LinkRouter
-   ```
+4. **Make it your default browser:** menu bar icon (branching arrow) > "Make LinkRouter your default browser…", then confirm in the macOS prompt.
 
-4. **Testing Link Handling:**
-   Run in terminal:
+5. **Test link handling:**
    ```bash
    open "https://example.com/page?utm_source=test_campaign&gclid=xyz123"
    ```
-   LinkRouter will clean the URL parameters and send it to your configured Primary Browser.
+   The link opens in your default Chrome profile with the tracking tags removed. Each link is logged in `~/Library/Logs/link-router.log`.
