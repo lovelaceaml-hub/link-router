@@ -1,0 +1,80 @@
+import Foundation
+
+// Where a link goes: an app, plus a Chrome profile folder when the app is Chrome.
+struct Target: Codable, Equatable {
+    var bundleID: String
+    var profile: String?
+}
+
+// Sends links for a host (and its subdomains) to a fixed target.
+struct Rule: Codable {
+    var host: String
+    var target: Target
+}
+
+struct Config: Codable {
+    var defaultTarget: Target
+    var rules: [Rule]
+    var removeTrackingParameters: Bool
+
+    static let chrome = "com.google.Chrome"
+    static let standard = Config(
+        defaultTarget: Target(bundleID: chrome, profile: "Profile 5"),  // lovelace.aml@gmail.com
+        rules: [
+            // Carried over from Velja: Teams links open in the OptimuMedicine profile.
+            Rule(host: "teams.microsoft.com", target: Target(bundleID: chrome, profile: "Profile 4")),
+            Rule(host: "teams.live.com", target: Target(bundleID: chrome, profile: "Profile 4")),
+        ],
+        removeTrackingParameters: true
+    )
+}
+
+enum Router {
+    static func target(for url: URL, config: Config) -> Target {
+        guard let host = url.host?.lowercased() else { return config.defaultTarget }
+        for rule in config.rules {
+            let h = rule.host.lowercased()
+            if host == h || host.hasSuffix("." + h) { return rule.target }
+        }
+        return config.defaultTarget
+    }
+
+    // Common ad and tracking parameters that never change what a page shows.
+    static let trackingKeys: Set<String> = [
+        "gclid", "gclsrc", "dclid", "gbraid", "wbraid", "fbclid", "msclkid", "mc_eid", "mc_cid",
+        "igshid", "igsh", "si", "yclid", "twclid", "ttclid", "li_fat_id", "_hsenc", "_hsmi",
+        "mkt_tok", "oly_anon_id", "oly_enc_id", "vero_id", "rb_clickid", "s_cid", "spm", "ref_src",
+    ]
+
+    static func clean(_ url: URL) -> URL {
+        guard var parts = URLComponents(url: url, resolvingAgainstBaseURL: false),
+              let items = parts.queryItems, !items.isEmpty else { return url }
+        let kept = items.filter { item in
+            let key = item.name.lowercased()
+            return !key.hasPrefix("utm_") && !trackingKeys.contains(key)
+        }
+        if kept.count == items.count { return url }
+        parts.queryItems = kept.isEmpty ? nil : kept
+        return parts.url ?? url
+    }
+}
+
+enum ConfigStore {
+    static let url = FileManager.default.homeDirectoryForCurrentUser
+        .appendingPathComponent("Library/Application Support/LinkRouter/config.json")
+
+    static func load() -> Config {
+        if let data = try? Data(contentsOf: url), let config = try? JSONDecoder().decode(Config.self, from: data) {
+            return config
+        }
+        save(.standard)
+        return .standard
+    }
+
+    static func save(_ config: Config) {
+        try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+        try? encoder.encode(config).write(to: url, options: .atomic)
+    }
+}

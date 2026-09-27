@@ -1,22 +1,22 @@
 # LinkRouter User Manual
 
-LinkRouter is your personal native macOS link traffic controller. It sits in your menu bar and intercepts links you click across your Mac, cleaning tracking data and routing each link to the right browser or app.
+## Everyday use
 
-## Basic Setup & Daily Use
+- **Click a link** anywhere (Mail, Outlook, Teams, Messages, Slack): it opens in Chrome as **lovelace.aml@gmail.com**.
+- **Hold Option (⌥) or Fn while clicking a link**: a menu appears at your mouse. Pick a Chrome profile or another browser, or press its number (1 to 9). "Copy Link" copies it instead.
+- **Teams meeting links** open in your OptimuMedicine Chrome profile.
+- **Tracking tags** like `utm_source` are removed from links automatically.
 
-1. **Set as Default Browser:**
-   - Click the LinkRouter icon in your Mac menu bar (looks like a branching signal: `arrow.triangle.branch`).
-   - Choose **Open Settings...**
-   - Click **Set as Default Browser**.
+## The menu bar icon (branching arrow)
 
-2. **Primary vs. Alternative Browser:**
-   - **Primary Browser:** Where regular links will open.
-   - **Alternative Browser:** Where work or special links go.
-   - **HotKey Modifier:** Hold `Fn` or `Option` on your keyboard when clicking any link to send it straight to your Alternative Browser.
+- **Links open in**: choose which profile or browser normal clicks use.
+- **Open Copied Link In…**: right-click a link, choose Copy Link, then use this to pick where it opens.
+- **Remove Tracking From Links**: turn the cleanup on or off.
+- **Edit Rules…**: opens the settings file. Each rule sends a website to a profile, for example `"host" : "teams.microsoft.com"` with `"profile" : "Profile 4"`. Profile folders: Default = alovelace144, Profile 3 = Skye, Profile 4 = OptimuMedicine, Profile 5 = lovelace.aml.
+- **Make LinkRouter your default browser…**: shows only until LinkRouter is your default. macOS asks you to confirm.
 
-3. **Tracking Parameter Cleaning:**
-   - LinkRouter automatically strips tracking codes (`utm_source`, `gclid`, `fbclid`, etc.) so your links are clean and private.
+## If something is off
 
-4. **Rules & Native Apps:**
-   - Under the **Rules** tab in Settings, add domain rules (e.g. `company.com` -> Alternative Browser).
-   - Links for Zoom (`zoom.us`) and Figma (`figma.com`) automatically launch their native Mac desktop apps.
+- Links open in the wrong place: check the menu bar icon shows the branching arrow and that "Make LinkRouter your default browser…" is not listed.
+- The picker does not appear: some apps treat Option-click specially; try Fn instead.
+- Go back to Velja: System Settings > Desktop & Dock > Default web browser > Velja.

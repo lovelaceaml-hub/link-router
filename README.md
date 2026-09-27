@@ -1,36 +1,25 @@
 # LinkRouter (`link-router`)
 
-Native macOS link router and browser picker application (Velja alternative). Acts as the system's default HTTP/HTTPS protocol handler, applying routing rules, tracking parameter cleanup, source application detection, and interactive picker overlays before launching target browsers or native desktop apps.
+Your own link router, replacing Velja. As your default browser it receives every link you click in any app and:
 
-## Quick Links
+- opens it in your default Chrome profile (**lovelace.aml@gmail.com**, `Profile 5`);
+- shows a picker at your mouse when you **hold Option or Fn while clicking**: every Chrome profile (with its account photo) plus every other installed browser, number keys 1 to 9, and Copy Link;
+- follows rules: Teams links (`teams.microsoft.com`, `teams.live.com`) open in the OptimuMedicine profile (`Profile 4`), carried over from Velja;
+- removes tracking tags (`utm_*`, `gclid`, `fbclid`, `msclkid` and similar) before opening.
 
-- **Spec Document:** [docs/SPEC-LINK-ROUTER.md](file:///Users/anthony/Projects/link-router/docs/SPEC-LINK-ROUTER.md)
-- **User Manual:** [docs/USER-MANUAL.md](file:///Users/anthony/Projects/link-router/docs/USER-MANUAL.md)
-- **Setup Guide:** [docs/SETUP-GUIDE.md](file:///Users/anthony/Projects/link-router/docs/SETUP-GUIDE.md)
-- **Creation Guide:** [docs/CREATION-GUIDE.md](file:///Users/anthony/Projects/link-router/docs/CREATION-GUIDE.md)
+Menu bar icon (branching arrow): change which profile links open in, **Open Copied Link In…** (for links you copied with right-click > Copy Link), tracking cleanup on/off, Edit Rules…, and a one-time "Make LinkRouter your default browser…".
 
-## Key Features
+## Quick links
 
-1. **Default HTTP/HTTPS Handler:** Intercepts system links from any Mac app.
-2. **Primary & Alternative Browsers:** Configure default browser and alternative browser. Hold `Fn` or `Option` while clicking a link to force opening in your Alternative Browser.
-3. **URL Hygiene (Tracking Removal):** Automatically strips 200+ tracking query parameters (`utm_*`, `gclid`, `fbclid`, `msclkid`, `mc_eid`, `si`, `igshid`, etc.).
-4. **Contextual Routing Rules:** Match URLs by domain, subdomain, regex, or sender application (Slack, Mail, Signal, etc.) to target specific browsers or Chromium profiles.
-5. **Native App Deep-Linking:** Automatically open Zoom, Figma, Notion, and other web links in native desktop apps.
-6. **Interactive Picker:** Option to present a fast keyboard-driven menu picker for manual browser selection.
-7. **Route History & Logging:** Keeps a local bounded history of the last 100 routed links with diagnostic details.
+- Install or rebuild: `/Users/anthony/Projects/link-router/scripts/install.sh`
+- App: `/Applications/LinkRouter.app`, kept running by `~/Library/LaunchAgents/com.anthony.link-router.plist`
+- Settings and rules: `~/Library/Application Support/LinkRouter/config.json` (menu bar > Edit Rules…)
+- Log: `~/Library/Logs/link-router.log`
+- Source: `App/` (the working app). GitHub: https://github.com/lovelaceaml-hub/link-router (private)
+- [User manual](docs/USER-MANUAL.md) · [Original spec](docs/SPEC-LINK-ROUTER.md)
 
-## Build & Test
+## Notes
 
-```bash
-cd ~/Projects/link-router
-swift build
-swift test
-```
-
-## Running the Application
-
-To run the native application locally:
-
-```bash
-swift run LinkRouter
-```
+- `Sources/`, `Tests/` and `Package.swift` are the earlier unfinished stub. They reference code that was never written and do not build. Kept until Anthony decides to remove them; the install script builds only `App/`.
+- Not built yet from the spec: native-app deep links (Zoom, Figma, Notion), Brave profiles, sender-app rules, a settings window, route history.
+- Right-clicking a link cannot offer LinkRouter choices in other apps (each app owns its right-click menu). Inside Chrome, right-click > "Open link as" already lists profiles.
