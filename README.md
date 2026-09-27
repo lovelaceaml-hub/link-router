@@ -15,7 +15,7 @@ Menu bar icon (branching arrow): change which profile links open in, **Open Copi
 - App: `/Applications/LinkRouter.app`, kept running by `~/Library/LaunchAgents/com.anthony.link-router.plist`
 - Settings and rules: `~/Library/Application Support/LinkRouter/config.json` (menu bar > Edit Rules…)
 - Log: `~/Library/Logs/link-router.log`
-- Chrome profiles: macOS blocks LinkRouter from reading Chrome's files, so it keeps its own copy of the profile list (in `config.json`) and photos (`profile-pictures/`). After adding a Chrome profile, run the install script from Terminal or Claude to refresh it.
+- Chrome profiles: macOS blocks LinkRouter from reading Chrome's files, so it keeps its own copy of the profile list (in `config.json`) and photos (`profile-pictures/`). After adding a Chrome profile, run `/Users/anthony/Projects/link-router/scripts/refresh-profiles.sh` from Terminal (or ask Claude) to refresh it.
 - Source: `App/` (the working app). GitHub: https://github.com/lovelaceaml-hub/link-router (private)
 - [User manual](docs/USER-MANUAL.md) · [Original spec](docs/SPEC-LINK-ROUTER.md)
 
