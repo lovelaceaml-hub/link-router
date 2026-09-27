@@ -21,6 +21,6 @@ Menu bar icon (branching arrow): change which profile links open in, **Open Copi
 
 ## Notes
 
-- `Sources/`, `Tests/` and `Package.swift` are the earlier unfinished stub. They reference code that was never written and do not build. Kept until Anthony decides to remove them; the install script builds only `App/`.
+- `Sources/`, `Tests/` and `Package.swift` are the earlier version (about 1,150 lines: settings window, native-app links, launch at login). It builds with `swift build` but was never installed. The installed app is built only from `App/`. Whether to keep or remove the earlier version is Anthony's call.
 - Not built yet from the spec: native-app deep links (Zoom, Figma, Notion), Brave profiles, sender-app rules, a settings window, route history.
 - Right-clicking a link cannot offer LinkRouter choices in other apps (each app owns its right-click menu). Inside Chrome, right-click > "Open link as" already lists profiles.
