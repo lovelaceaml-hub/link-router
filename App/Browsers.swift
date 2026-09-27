@@ -75,19 +75,20 @@ enum ChromeProfiles {
     // LinkRouter's own copies of the profile photos.
     static let pictures = ConfigStore.url.deletingLastPathComponent().appendingPathComponent("profile-pictures")
 
-    // Reads Chrome's profile list and refreshes LinkRouter's copy; falls back to the copy
-    // when macOS does not let LinkRouter read Chrome's files.
+    // The profile list LinkRouter keeps. LinkRouter never reads Chrome's own files, because
+    // macOS blocks that and shows a warning; scripts/refresh-profiles.sh updates this copy.
     static func all() -> [(dir: String, name: String, email: String)] {
+        (ConfigStore.load().chromeProfiles ?? []).map { ($0.dir, $0.name, $0.email) }
+    }
+
+    // Used only by scripts/refresh-profiles.sh: copies Chrome's profile list and photos.
+    static func refresh() -> [ChromeProfile] {
+        guard let fresh = readChrome() else { return [] }
         var config = ConfigStore.load()
-        if let fresh = readChrome() {
-            if fresh.map(\.dir) != config.chromeProfiles?.map(\.dir) || fresh.map(\.name) != config.chromeProfiles?.map(\.name) {
-                config.chromeProfiles = fresh
-                ConfigStore.save(config)
-            }
-            copyPictures(fresh)
-            return fresh.map { ($0.dir, $0.name, $0.email) }
-        }
-        return (config.chromeProfiles ?? []).map { ($0.dir, $0.name, $0.email) }
+        config.chromeProfiles = fresh
+        ConfigStore.save(config)
+        copyPictures(fresh)
+        return fresh
     }
 
     static func readChrome() -> [ChromeProfile]? {

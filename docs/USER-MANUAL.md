@@ -19,4 +19,4 @@
 
 - Links open in the wrong place: check the menu bar icon shows the branching arrow and that "Make LinkRouter your default browser…" is not listed.
 - The picker does not appear: some apps treat Option-click specially; try Fn instead.
-- Go back to Velja: System Settings > Desktop & Dock > Default web browser > Velja.
+- Velja was removed on 2026-09-27 (moved to the Trash, login item deleted). LinkRouter is the default browser.
