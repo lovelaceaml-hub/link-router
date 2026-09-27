@@ -12,10 +12,18 @@ struct Rule: Codable {
     var target: Target
 }
 
+struct ChromeProfile: Codable {
+    var dir: String
+    var name: String
+    var email: String
+}
+
 struct Config: Codable {
     var defaultTarget: Target
     var rules: [Rule]
     var removeTrackingParameters: Bool
+    // Copy of Chrome's profile list, used when macOS blocks reading Chrome's own files.
+    var chromeProfiles: [ChromeProfile]?
 
     static let chrome = "com.google.Chrome"
     static let standard = Config(
@@ -25,7 +33,8 @@ struct Config: Codable {
             Rule(host: "teams.microsoft.com", target: Target(bundleID: chrome, profile: "Profile 4")),
             Rule(host: "teams.live.com", target: Target(bundleID: chrome, profile: "Profile 4")),
         ],
-        removeTrackingParameters: true
+        removeTrackingParameters: true,
+        chromeProfiles: nil
     )
 }
 

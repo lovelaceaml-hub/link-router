@@ -29,6 +29,7 @@ final class LinkRouter: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let menu = NSMenu()
         menu.delegate = self
         statusItem.menu = menu
+        NSLog("LinkRouter: started, %d Chrome profiles found", ChromeProfiles.all().count)
     }
 
     // MARK: Incoming links

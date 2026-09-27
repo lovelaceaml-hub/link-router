@@ -72,19 +72,47 @@ enum Browsers {
 enum ChromeProfiles {
     static let root = FileManager.default.homeDirectoryForCurrentUser
         .appendingPathComponent("Library/Application Support/Google/Chrome")
+    // LinkRouter's own copies of the profile photos.
+    static let pictures = ConfigStore.url.deletingLastPathComponent().appendingPathComponent("profile-pictures")
 
+    // Reads Chrome's profile list and refreshes LinkRouter's copy; falls back to the copy
+    // when macOS does not let LinkRouter read Chrome's files.
     static func all() -> [(dir: String, name: String, email: String)] {
+        var config = ConfigStore.load()
+        if let fresh = readChrome() {
+            if fresh.map(\.dir) != config.chromeProfiles?.map(\.dir) || fresh.map(\.name) != config.chromeProfiles?.map(\.name) {
+                config.chromeProfiles = fresh
+                ConfigStore.save(config)
+            }
+            copyPictures(fresh)
+            return fresh.map { ($0.dir, $0.name, $0.email) }
+        }
+        return (config.chromeProfiles ?? []).map { ($0.dir, $0.name, $0.email) }
+    }
+
+    static func readChrome() -> [ChromeProfile]? {
         guard let data = try? Data(contentsOf: root.appendingPathComponent("Local State")),
               let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let cache = (json["profile"] as? [String: Any])?["info_cache"] as? [String: [String: Any]] else { return [] }
-        return cache.map { (dir: $0.key, name: $0.value["name"] as? String ?? $0.key, email: $0.value["user_name"] as? String ?? "") }
+              let cache = (json["profile"] as? [String: Any])?["info_cache"] as? [String: [String: Any]] else { return nil }
+        return cache.map { ChromeProfile(dir: $0.key, name: $0.value["name"] as? String ?? $0.key, email: $0.value["user_name"] as? String ?? "") }
             .sorted { $0.name == $1.name ? $0.email < $1.email : $0.name < $1.name }
+    }
+
+    static func copyPictures(_ profiles: [ChromeProfile]) {
+        let fm = FileManager.default
+        try? fm.createDirectory(at: pictures, withIntermediateDirectories: true)
+        for p in profiles {
+            let source = root.appendingPathComponent(p.dir).appendingPathComponent("Google Profile Picture.png")
+            let copy = pictures.appendingPathComponent("\(p.dir).png")
+            guard fm.fileExists(atPath: source.path) else { continue }
+            try? fm.removeItem(at: copy)
+            try? fm.copyItem(at: source, to: copy)
+        }
     }
 
     // The round account photo Chrome shows for the profile, when it has one.
     static func picture(dir: String) -> NSImage? {
-        let file = root.appendingPathComponent(dir).appendingPathComponent("Google Profile Picture.png")
-        guard let source = NSImage(contentsOf: file) else { return nil }
+        guard let source = NSImage(contentsOf: pictures.appendingPathComponent("\(dir).png")) else { return nil }
         let size = NSSize(width: 18, height: 18)
         return NSImage(size: size, flipped: false) { rect in
             NSBezierPath(ovalIn: rect).addClip()
