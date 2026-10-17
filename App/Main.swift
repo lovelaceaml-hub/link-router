@@ -29,6 +29,9 @@ final class LinkRouter: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let menu = NSMenu()
         menu.delegate = self
         statusItem.menu = menu
+        // Right-click a link (or selected link text) > "Open in Chrome: …" calls openLink below.
+        NSApp.servicesProvider = self
+        NSUpdateDynamicServices()
         NSLog("LinkRouter: started, %d Chrome profiles found", ChromeProfiles.all().count)
         // Watch Option/Fn a few times a second, so a click still counts as "hold to choose"
         // if the key was let go just before the link reached us.
@@ -55,6 +58,31 @@ final class LinkRouter: NSObject, NSApplicationDelegate, NSMenuDelegate {
             DispatchQueue.main.async { self.showPicker(for: url) }
         } else {
             Browsers.open(url, with: Router.target(for: url, config: config))
+        }
+    }
+
+    // MARK: Right-click menu (macOS Services)
+
+    // `userData` is a Chrome profile folder, or empty to show the picker. install.sh lists
+    // one service per profile in Info.plist.
+    @objc(openLink:userData:error:)
+    func openLink(_ pboard: NSPasteboard, userData: String?, error: AutoreleasingUnsafeMutablePointer<NSString?>) {
+        let text = (pboard.readObjects(forClasses: [NSURL.self]) as? [URL])?.first?.absoluteString
+            ?? pboard.string(forType: .string)
+        guard let raw = text?.trimmingCharacters(in: .whitespacesAndNewlines),
+              var url = URL(string: raw.contains("://") ? raw : "https://" + raw),
+              ["http", "https"].contains(url.scheme?.lowercased() ?? ""), url.host != nil else {
+            error.pointee = "That is not a web link."
+            return
+        }
+        config = ConfigStore.load()
+        if config.removeTrackingParameters { url = Router.clean(url) }
+        let profile = userData ?? ""
+        NSLog("LinkRouter: right-click %@ (%@)", url.host ?? "?", profile.isEmpty ? "show picker" : profile)
+        if profile.isEmpty {
+            DispatchQueue.main.async { self.showPicker(for: url) }
+        } else {
+            Browsers.open(url, with: Target(bundleID: Config.chrome, profile: profile))
         }
     }
 

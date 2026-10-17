@@ -10,3 +10,5 @@ import AppKit
 SWIFT
 swiftc -parse-as-library -target arm64-apple-macos14 "$ROOT/App/Routing.swift" "$ROOT/App/Browsers.swift" "$BUILD/refresh.swift" -o "$BUILD/refresh"
 "$BUILD/refresh"
+# Rebuild so the right-click "Open in Chrome: …" items match the new profile list.
+"$ROOT/scripts/install.sh"

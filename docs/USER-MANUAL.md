@@ -4,6 +4,7 @@
 
 - **Click a link** anywhere (Mail, Outlook, Teams, Messages, Slack): it opens in Chrome as **lovelace.aml@gmail.com**.
 - **Hold Option (⌥) or Fn while clicking a link**: a menu appears at your mouse. Pick a Chrome profile or another browser, or press its number (1 to 9). "Copy Link" copies it instead.
+- **Right-click a link** (or select a link's text and right-click): choose **Open in Chrome: Anthony (lovelace.aml)**, **Skye**, **OptimuMedicine** or **Anthony (alovelace144)**, or **Open in LinkRouter…** for the full picker. If the app has many extras they sit under **Services**. Not in Chrome (use its own "Open link as").
 - **Teams meeting links** open in your OptimuMedicine Chrome profile.
 - **Tracking tags** like `utm_source` are removed from links automatically.
 
@@ -18,5 +19,6 @@
 ## If something is off
 
 - Links open in the wrong place: check the menu bar icon shows the branching arrow and that "Make LinkRouter your default browser…" is not listed.
+- The right-click choices are missing: open System Settings > Keyboard > Keyboard Shortcuts > Services > Text, and turn on the "Open in Chrome" items. After adding a Chrome profile, run `scripts/refresh-profiles.sh`.
 - The picker does not appear: some apps treat Option-click specially; try Fn instead.
 - Velja was removed on 2026-09-27 (moved to the Trash, login item deleted). LinkRouter is the default browser.

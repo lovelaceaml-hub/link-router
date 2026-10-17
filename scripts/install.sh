@@ -23,9 +23,26 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   </dict></array>
 </dict></plist>
 PLIST
+# Right-click menu items (macOS Services): one per Chrome profile in config.json, plus the picker.
+/usr/bin/python3 - "$APP/Contents/Info.plist" "$HOME/Library/Application Support/LinkRouter/config.json" <<'PY'
+import json, os, plistlib, sys
+info_path, config_path = sys.argv[1], sys.argv[2]
+profiles = json.load(open(config_path)).get("chromeProfiles") or [] if os.path.exists(config_path) else []
+def service(title, profile):
+    return {"NSMenuItem": {"default": title}, "NSMessage": "openLink", "NSPortName": "LinkRouter",
+            "NSUserData": profile, "NSRequiredContext": {},
+            "NSSendTypes": ["public.url", "NSURLPboardType", "public.utf8-plain-text", "NSStringPboardType"]}
+services = [service(f"Open in Chrome: {p['name']} ({p['email'].split('@')[0]})" if p.get("email")
+                    else f"Open in Chrome: {p['name']}", p["dir"]) for p in profiles]
+services.append(service("Open in LinkRouter…", ""))
+info = plistlib.load(open(info_path, "rb"))
+info["NSServices"] = services
+plistlib.dump(info, open(info_path, "wb"))
+PY
 # A stable signing identity keeps macOS permissions across rebuilds.
 codesign --force --sign "Apple Development" "$APP"
 /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "$APP"
+/System/Library/CoreServices/pbs -flush; /System/Library/CoreServices/pbs -update
 AGENT="$HOME/Library/LaunchAgents/com.anthony.link-router.plist"
 cat > "$AGENT" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>

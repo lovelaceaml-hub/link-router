@@ -5,6 +5,7 @@ Your own link router, replacing Velja. As your default browser it receives every
 - opens it in your default Chrome profile (**lovelace.aml@gmail.com**, `Profile 5`);
 - shows a picker at your mouse when you **hold Option or Fn while clicking**: every Chrome profile (with its account photo) plus every other installed browser, number keys 1 to 9, and Copy Link;
 - follows rules: Teams links (`teams.microsoft.com`, `teams.live.com`) open in the OptimuMedicine profile (`Profile 4`), carried over from Velja;
+- adds **right-click choices**: right-click a link (or selected link text) in Mail, Notes, Messages, TextEdit and other Mac apps and pick **Open in Chrome: <profile>** (one per Chrome profile) or **Open in LinkRouter…** for the picker. They are under Services when an app has many;
 - removes tracking tags (`utm_*`, `gclid`, `fbclid`, `msclkid` and similar) before opening.
 
 Menu bar icon (branching arrow): change which profile links open in, **Open Copied Link In…** (for links you copied with right-click > Copy Link), tracking cleanup on/off, Edit Rules…, and a one-time "Make LinkRouter your default browser…".
@@ -22,4 +23,4 @@ Menu bar icon (branching arrow): change which profile links open in, **Open Copi
 ## Notes
 
 - Not built yet from the spec: native-app deep links (Zoom, Figma, Notion), Brave profiles, sender-app rules, a settings window, route history.
-- Right-clicking a link cannot offer LinkRouter choices in other apps (each app owns its right-click menu). Inside Chrome, right-click > "Open link as" already lists profiles.
+- Right-click choices are macOS Services, built by `scripts/install.sh` from the profile list in `config.json` (`refresh-profiles.sh` reruns it). They show only in apps that offer Services on links or selected text; Chrome does not, but its own right-click > "Open link as" lists profiles. Outlook and Teams may not show them either: select the link text and use the app menu > Services, or Option-click instead.
