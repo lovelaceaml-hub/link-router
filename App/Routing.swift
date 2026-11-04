@@ -73,11 +73,23 @@ enum ConfigStore {
         .appendingPathComponent("Library/Application Support/LinkRouter/config.json")
 
     static func load() -> Config {
-        if let data = try? Data(contentsOf: url), let config = try? JSONDecoder().decode(Config.self, from: data) {
-            return config
+        guard let data = try? Data(contentsOf: url) else {
+            // First run: write the standard settings so Edit Rules… has a file to open.
+            save(.standard)
+            return .standard
         }
-        save(.standard)
-        return .standard
+        do {
+            return try JSONDecoder().decode(Config.self, from: data)
+        } catch {
+            // A typo from Edit Rules… must not wipe the rules and profile list. Keep a copy of the
+            // file as it is and use the standard settings until it is fixed.
+            let copy = url.deletingPathExtension().appendingPathExtension("invalid.json")
+            try? FileManager.default.removeItem(at: copy)
+            try? FileManager.default.copyItem(at: url, to: copy)
+            NSLog("LinkRouter: config.json has a mistake (%@); using standard settings, copy kept at %@",
+                  String(describing: error), copy.path)
+            return .standard
+        }
     }
 
     static func save(_ config: Config) {
