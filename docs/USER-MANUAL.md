@@ -13,7 +13,7 @@
 - **Links open in**: choose which profile or browser normal clicks use.
 - **Open Copied Link In…**: right-click a link, choose Copy Link, then use this to pick where it opens.
 - **Remove Tracking From Links**: turn the cleanup on or off.
-- **Edit Rules…**: opens the settings file. If a change has a typo, LinkRouter uses its standard settings and does not overwrite your file unless you change a setting from the menu (a copy is always kept as `config.invalid.json`); fix the typo and save. Each rule sends a website to a profile, for example `"host" : "teams.microsoft.com"` with `"profile" : "Profile 4"`. Profile folders: Default = alovelace144, Profile 3 = Skye, Profile 4 = OptimuMedicine, Profile 5 = lovelace.aml.
+- **Edit Rules…**: opens the settings file. If a change has a typo, LinkRouter uses its standard settings (no rules, no Chrome profile list) and will not overwrite your file, so menu changes are not saved until it is fixed; a copy is kept as `config.invalid.json`. Fix the typo and save. Each rule sends a website to a profile, for example `"host" : "teams.microsoft.com"` with `"profile" : "Profile 4"`. Profile folders: Default = alovelace144, Profile 3 = Skye, Profile 4 = OptimuMedicine, Profile 5 = lovelace.aml.
 - **Make LinkRouter your default browser…**: shows only until LinkRouter is your default. macOS asks you to confirm.
 
 ## If something is off

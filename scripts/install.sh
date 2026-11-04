@@ -27,7 +27,11 @@ PLIST
 /usr/bin/python3 - "$APP/Contents/Info.plist" "$HOME/Library/Application Support/LinkRouter/config.json" <<'PY'
 import json, os, plistlib, sys
 info_path, config_path = sys.argv[1], sys.argv[2]
-profiles = json.load(open(config_path)).get("chromeProfiles") or [] if os.path.exists(config_path) else []
+try:
+    profiles = json.load(open(config_path)).get("chromeProfiles") or [] if os.path.exists(config_path) else []
+except ValueError as e:
+    print(f"warning: config.json has a mistake ({e}); right-click profile items left out", file=sys.stderr)
+    profiles = []
 def service(title, profile):
     return {"NSMenuItem": {"default": title}, "NSMessage": "openLink", "NSPortName": "LinkRouter",
             "NSUserData": profile, "NSRequiredContext": {},
