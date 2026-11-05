@@ -72,7 +72,10 @@ final class PickerPanel: NSPanel {
     private func present() {
         // Top-left corner at the mouse, kept on screen.
         let mouse = NSEvent.mouseLocation
-        let screen = NSScreen.screens.first { NSMouseInRect(mouse, $0.frame, false) } ?? NSScreen.main!
+        guard let screen = NSScreen.screens.first(where: { NSMouseInRect(mouse, $0.frame, false) }) ?? NSScreen.main else {
+            finish(-1)  // No screen to show it on.
+            return
+        }
         let area = screen.visibleFrame
         var origin = NSPoint(x: mouse.x + 2, y: mouse.y - frame.height - 2)
         origin.x = min(max(origin.x, area.minX + 4), area.maxX - frame.width - 4)

@@ -73,14 +73,36 @@ enum ConfigStore {
         .appendingPathComponent("Library/Application Support/LinkRouter/config.json")
 
     static func load() -> Config {
-        if let data = try? Data(contentsOf: url), let config = try? JSONDecoder().decode(Config.self, from: data) {
-            return config
+        guard FileManager.default.fileExists(atPath: url.path) else {
+            // First run: write the standard settings so Edit Rules… has a file to open.
+            save(.standard)
+            return .standard
         }
-        save(.standard)
-        return .standard
+        do {
+            return try JSONDecoder().decode(Config.self, from: Data(contentsOf: url))
+        } catch {
+            // A typo from Edit Rules… must not wipe the rules and profile list. Keep a copy of the
+            // file as it is and use the standard settings until it is fixed; save() refuses meanwhile.
+            let copy = url.deletingPathExtension().appendingPathExtension("invalid.json")
+            try? FileManager.default.removeItem(at: copy)
+            try? FileManager.default.copyItem(at: url, to: copy)
+            NSLog("LinkRouter: config.json has a mistake (%@); using standard settings, copy kept at %@",
+                  String(describing: error), copy.path)
+            return .standard
+        }
+    }
+
+    // True when config.json exists but cannot be read as settings.
+    static func isBroken() -> Bool {
+        guard FileManager.default.fileExists(atPath: url.path) else { return false }
+        return (try? JSONDecoder().decode(Config.self, from: Data(contentsOf: url))) == nil
     }
 
     static func save(_ config: Config) {
+        if isBroken() {
+            NSLog("LinkRouter: not saving settings until the mistake in config.json is fixed")
+            return
+        }
         try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
