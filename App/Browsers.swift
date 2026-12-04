@@ -85,6 +85,10 @@ enum ChromeProfiles {
 
     // Used only by scripts/refresh-profiles.sh: copies Chrome's profile list and photos.
     static func refresh() -> [ChromeProfile] {
+        if ConfigStore.isBroken() {
+            NSLog("LinkRouter: fix the mistake in config.json first; profiles not refreshed")
+            return []
+        }
         guard let fresh = readChrome() else { return [] }
         var config = ConfigStore.load()
         config.chromeProfiles = fresh

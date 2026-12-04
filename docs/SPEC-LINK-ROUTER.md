@@ -2,6 +2,12 @@
 
 This specification documents the locked design decisions for LinkRouter following the architecture review session.
 
+> **Status (2026-11-03):** this is the original plan, not what is built. The app in `App/` opens
+> links in Chrome (not Safari) by default, reads no Brave profiles, has no settings window or
+> launch-at-login toggle (a login agent from `scripts/install.sh` starts it), and has no native-app
+> deep links. Tracking cleanup covers `utm_*` plus about 25 keys, not 200+. See `README.md` for
+> what works today and `docs/CREATION-GUIDE.md` for the current files.
+
 ## Locked Decisions Log
 
 1. **Default Routing Behavior:** LinkRouter opens the designated Primary Browser (Safari) automatically for unmatched links. Holding `Fn` or `Option` while clicking forces opening in the Alternative Browser or interactive Picker UI.
