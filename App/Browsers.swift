@@ -37,10 +37,17 @@ enum Browsers {
         var list: [Choice] = []
         if let chrome = appURL(Config.chrome) {
             let chromeIcon = icon(chrome)
-            for p in ChromeProfiles.all() {
+            let profiles = ChromeProfiles.all()
+            for p in profiles {
                 list.append(Choice(title: "Chrome: \(p.name)", detail: p.email.isEmpty ? nil : p.email,
                                    target: Target(bundleID: Config.chrome, profile: p.dir),
                                    icon: ChromeProfiles.picture(dir: p.dir) ?? chromeIcon))
+            }
+            // No saved profile list (never refreshed, or config.json has a mistake): still offer
+            // Chrome itself, which opens in its last-used profile. Chrome is skipped below.
+            if profiles.isEmpty {
+                list.append(Choice(title: appName(chrome), detail: nil,
+                                   target: Target(bundleID: Config.chrome, profile: nil), icon: chromeIcon))
             }
         }
         let handlers = NSWorkspace.shared.urlsForApplications(toOpen: URL(string: "https://example.com")!)
